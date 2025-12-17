@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImagenLab - Générateur d'Images IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Sidebar -->
+    <div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-gray-800 shadow-lg z-50">
+        <div class="p-4 border-b border-gray-700">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-palette text-purple-500 text-xl"></i>
+                <h1 class="text-xl font-bold">ImagenLab</h1>
+            </div>
+            <button id="toggleSidebar" class="absolute right-4 top-4 text-gray-400 hover:text-white">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </div>
+        
+        <nav class="p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="#" id="homeBtn" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-home"></i>
+                        <span>Nouvelle création</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="historyBtn" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-history"></i>
+                        <span>Historique IA</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="galleryBtn" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-images"></i>
+                        <span>Bibliothèque</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    
+    <!-- Bouton pour ouvrir la sidebar -->
+    <button id="openSidebar" class="fixed top-4 left-4 z-30 bg-gray-800 p-2 rounded-lg shadow-lg hover:bg-gray-700 transition-colors hidden">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Background animé -->
+    <div class="animated-bg">
+        <div class="bg-gradient"></div>
+        <div class="particles">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 relative z-10 ml-64">
+        <!-- En-tête -->
+        <header class="text-center mb-8">
+            <div class="logo mb-4">
+                <i class="fas fa-palette text-6xl text-purple-500"></i>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">ImagenLab</h1>
+            <p class="text-gray-300">Propulsé par Claude AI & Flux.1 • 100% Gratuit</p>
+        </header>
+
+        <!-- ÉTAPE 1 : Description -->
+        <div class="step-card active" id="step1">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title">
+                    <h2>Décrivez votre vision</h2>
+                    <p>Soyez créatif et détaillé</p>
+                </div>
+            </div>
+
+            <div class="step-content">
+                <div class="input-group">
+                    <textarea 
+                        id="userDescription" 
+                        placeholder="Exemple : Un dragon majestueux aux écailles iridescentes survolant une cité futuriste au coucher du soleil, avec des rayons de lumière perçant les nuages..."
+                        maxlength="500"
+                    ></textarea>
+                    <div class="input-footer">
+                        <span class="char-count" id="charCount">0 / 500</span>
+                        <span class="hint"><i class="fas fa-lightbulb mr-1"></i> Plus de détails = meilleur résultat</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="generatePromptBtn">
+                    <i class="fas fa-magic mr-2"></i> Continuer
+                </button>
+            </div>
+        </div>
+
+        <!-- ÉTAPE 2 : Amélioration du prompt -->
+        <div class="step-card" id="step2">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title">
+                    <h2>Optimisation du prompt</h2>
+                    <p>Choisissez si vous voulez améliorer votre description</p>
+                </div>
+            </div>
+
+            <div class="step-content">
+                <!-- Section de choix (visible au départ) -->
+                <div id="improvementChoice" class="mb-6 p-4 bg-gray-800 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-3">Voulez-vous améliorer votre prompt avec l'IA ?</h3>
+                    <p class="text-gray-300 mb-4">L'IA peut optimiser votre description pour obtenir de meilleurs résultats</p>
+                    <div class="flex space-x-4">
+                        <button id="improvePromptYes" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 px-4 rounded-lg transition-colors font-semibold">
+                            <i class="fas fa-check mr-2"></i> Oui, améliorer
+                        </button>
+                        <button id="improvePromptNo" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-3 px-4 rounded-lg transition-colors font-semibold">
+                            <i class="fas fa-times mr-2"></i> Non, continuer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section suggestions (cachée par défaut) -->
+                <div id="suggestionsSection" class="hidden">
+                    <div id="promptSuggestions" class="suggestions-container mb-6">
+                        <!-- Suggestions générées ici -->
+                    </div>
+
+                    <div class="input-group">
+                        <label for="finalPrompt">Prompt final (modifiable)</label>
+                        <textarea 
+                            id="finalPrompt" 
+                            placeholder="Le prompt optimisé apparaîtra ici..."
+                        ></textarea>
+                    </div>
+
+                    <button class="btn btn-secondary" id="generateImageBtn">
+                        <i class="fas fa-paint-brush mr-2"></i> Générer l'image
+                    </button>
+                </div>
+
+                <!-- Section prompt original (visible si l'utilisateur choisit "Non") -->
+                <div id="originalPromptSection" class="hidden">
+                    <div class="input-group">
+                        <label for="finalPromptOriginal">Votre prompt</label>
+                        <textarea 
+                            id="finalPromptOriginal" 
+                            placeholder="Votre description originale sera utilisée..."
+                        ></textarea>
+                    </div>
+
+                    <button class="btn btn-secondary" id="generateImageBtnOriginal">
+                        <i class="fas fa-paint-brush mr-2"></i> Générer l'image
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉTAPE 3 : Image -->
+        <div class="step-card" id="step3">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <div class="step-title">
+                    <h2>Votre création</h2>
+                    <p>Admirez le résultat</p>
+                </div>
+            </div>
+
+            <div class="step-content">
+                <!-- Épinglette avec le titre de l'image -->
+                <div id="imageTitlePin" class="bg-purple-600 text-white p-3 rounded-lg mb-4 shadow-lg hidden">
+                    <i class="fas fa-thumbtack mr-2"></i>
+                    <span id="imageTitleText"></span>
+                </div>
+                
+                <div id="imageContainer" class="image-container">
+                    <!-- Indicateur de chargement par défaut -->
+                    <div id="imageLoader" class="image-loader hidden">
+                        <div class="loading-spinner">
+                            <div class="spinner-circle"></div>
+                        </div>
+                        <p class="loading-text">Image en cours de génération...</p>
+                    </div>
+                    
+                    <!-- Image générée ici -->
+                </div>
+
+                <button class="btn btn-restart" id="restartBtn">
+                    <i class="fas fa-redo mr-2"></i> Créer une nouvelle image
+                </button>
+            </div>
+        </div>
+
+        <!-- Historique et Bibliothèque dans la fenêtre principale -->
+        <div id="historySection" class="step-card hidden">
+            <div class="step-header">
+                <div class="step-number"><i class="fas fa-history"></i></div>
+                <div class="step-title">
+                    <h2>Historique des conversations</h2>
+                    <p>Vos précédentes interactions avec l'IA</p>
+                </div>
+            </div>
+            <div class="step-content">
+                <div id="historyContent" class="space-y-4 max-h-96 overflow-y-auto">
+                    <!-- Contenu de l'historique -->
+                </div>
+            </div>
+        </div>
+
+        <div id="gallerySection" class="step-card hidden">
+            <div class="step-header">
+                <div class="step-number"><i class="fas fa-images"></i></div>
+                <div class="step-title">
+                    <h2>Bibliothèque d'images</h2>
+                    <p>Vos créations précédentes</p>
+                </div>
+            </div>
+            <div class="step-content">
+                <div id="galleryContent" class="grid grid-cols-2 md:grid-cols-3 gap-4 max-h-96 overflow-y-auto">
+                    <!-- Contenu de la bibliothèque -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-gray-400">
+            <p>Propulsé par <strong>Claude 3.5 Sonnet</strong> & <strong>Flux.1 Schnell</strong></p>
+        </footer>
+    </div>
+
+    <!-- Messages d'erreur -->
+    <div id="errorMessage" class="error-message" style="display: none;">
+        <span class="error-icon"><i class="fas fa-exclamation-triangle"></i></span>
+        <span id="errorText"></span>
+        <button id="closeError" class="close-btn"><i class="fas fa-times"></i></button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
